@@ -50,7 +50,7 @@ python manage.py runserver
 
 ## Production Deployment
 
-### Option 1: Direct Gunicorn
+### Direct Gunicorn
 
 #### 1. Install Dependencies
 ```bash
@@ -87,33 +87,38 @@ chmod +x start_server.sh
 start_server.bat
 ```
 
-### Option 2: Docker
-
-#### 1. Build and Run
-```bash
-# Build image
-docker build -t django-recommendation-api .
-
-# Run container
-docker run -p 8000:8000 \
-  -e DEBUG=False \
-  -e SECRET_KEY=your-secret-key \
-  -e ALLOWED_HOSTS=your-domain.com \
-  -e SUPABASE_URL=https://byeefyogeusvnophzoph.supabase.co \
-  -e SUPABASE_ANON_KEY=your-anon-key \
-  -e SUPABASE_SERVICE_ROLE_KEY=your-service-role-key \
-  django-recommendation-api
-```
-
-#### 2. Using Docker Compose
-```bash
-# Update environment variables in docker-compose.yml
-docker-compose up -d
-```
-
 ## Cloud Deployment
 
-### Heroku
+### Render Deployment
+
+#### 1. Connect Repository
+1. Go to [Render Dashboard](https://dashboard.render.com)
+2. Click "New +" → "Web Service"
+3. Connect your GitHub repository
+4. Select the repository and branch
+
+#### 2. Configure Build Settings
+- **Build Command**: `pip install -r requirements.txt && python manage.py collectstatic --noinput`
+- **Start Command**: `gunicorn --config gunicorn.conf.py myproject.wsgi:application`
+- **Python Version**: 3.11
+
+#### 3. Environment Variables
+Set these in Render dashboard:
+```
+DEBUG=False
+SECRET_KEY=your-production-secret-key
+ALLOWED_HOSTS=your-render-app.onrender.com
+SUPABASE_URL=https://byeefyogeusvnophzoph.supabase.co
+SUPABASE_ANON_KEY=your-anon-key
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+```
+
+#### 4. Deploy
+1. Click "Create Web Service"
+2. Render will automatically build and deploy your application
+3. Your app will be available at `https://your-app-name.onrender.com`
+
+### Heroku (Alternative)
 1. Create `Procfile`:
 ```
 web: gunicorn --config gunicorn.conf.py myproject.wsgi:application
@@ -125,17 +130,6 @@ git add .
 git commit -m "Deploy to Heroku"
 git push heroku main
 ```
-
-### DigitalOcean App Platform
-1. Connect GitHub repository
-2. Set environment variables
-3. Deploy
-
-### AWS/GCP/Azure
-1. Use Docker deployment
-2. Set up load balancer
-3. Configure SSL certificates
-4. Set up monitoring
 
 ## Environment Variables
 
@@ -166,8 +160,9 @@ curl http://localhost:8000/api/1/
 # Gunicorn logs
 tail -f /var/log/gunicorn.log
 
-# Docker logs
-docker logs <container-id>
+# Render logs (check in Render dashboard)
+# Or for local development
+python manage.py runserver --verbosity=2
 ```
 
 ## Security Considerations
