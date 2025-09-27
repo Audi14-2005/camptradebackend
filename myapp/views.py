@@ -12,28 +12,42 @@ except ImportError:
     supabase = None
     SUPABASE_AVAILABLE = False
 
-# Import recommendation service
-try:
-    from .recommendation_service import recommendation_service
-    RECOMMENDATION_AVAILABLE = True
-except ImportError:
-    recommendation_service = None
-    RECOMMENDATION_AVAILABLE = False
+# Lazy imports to avoid memory issues on startup
+RECOMMENDATION_AVAILABLE = None
+FUTURE_PREDICTION_AVAILABLE = None
+recommendation_service = None
+future_prediction_service = None
 
-# Import future prediction service
-try:
-    from .future_prediction_service import future_prediction_service
-    FUTURE_PREDICTION_AVAILABLE = True
-except ImportError:
-    future_prediction_service = None
-    FUTURE_PREDICTION_AVAILABLE = False
+def get_recommendation_service():
+    """Lazy load recommendation service"""
+    global recommendation_service, RECOMMENDATION_AVAILABLE
+    if RECOMMENDATION_AVAILABLE is None:
+        try:
+            from .recommendation_service import recommendation_service
+            RECOMMENDATION_AVAILABLE = True
+        except ImportError:
+            recommendation_service = None
+            RECOMMENDATION_AVAILABLE = False
+    return recommendation_service
+
+def get_future_prediction_service():
+    """Lazy load future prediction service"""
+    global future_prediction_service, FUTURE_PREDICTION_AVAILABLE
+    if FUTURE_PREDICTION_AVAILABLE is None:
+        try:
+            from .future_prediction_service import future_prediction_service
+            FUTURE_PREDICTION_AVAILABLE = True
+        except ImportError:
+            future_prediction_service = None
+            FUTURE_PREDICTION_AVAILABLE = False
+    return future_prediction_service
 
 def home(request):
     """Home page view"""
     context = {
         'supabase_available': SUPABASE_AVAILABLE,
-        'recommendation_available': RECOMMENDATION_AVAILABLE,
-        'future_prediction_available': FUTURE_PREDICTION_AVAILABLE,
+        'recommendation_available': get_recommendation_service() is not None,
+        'future_prediction_available': get_future_prediction_service() is not None,
         'supabase_url': settings.SUPABASE_URL
     }
     return render(request, 'myapp/home.html', context)
@@ -163,7 +177,8 @@ def get_searches(request):
 
 def get_recommendations(request):
     """Get recommendations for a user"""
-    if not RECOMMENDATION_AVAILABLE:
+    recommendation_service = get_recommendation_service()
+    if not recommendation_service:
         return JsonResponse({
             'status': 'error',
             'message': 'Recommendation service not available'
@@ -204,7 +219,8 @@ def get_recommendations(request):
 
 def initialize_models(request):
     """Initialize recommendation models"""
-    if not RECOMMENDATION_AVAILABLE:
+    recommendation_service = get_recommendation_service()
+    if not recommendation_service:
         return JsonResponse({
             'status': 'error',
             'message': 'Recommendation service not available'
@@ -231,7 +247,8 @@ def initialize_models(request):
 
 def get_model_status(request):
     """Get recommendation model status"""
-    if not RECOMMENDATION_AVAILABLE:
+    recommendation_service = get_recommendation_service()
+    if not recommendation_service:
         return JsonResponse({
             'status': 'error',
             'message': 'Recommendation service not available'
@@ -242,7 +259,7 @@ def get_model_status(request):
             'status': 'success',
             'model_loaded': recommendation_service.model_loaded,
             'supabase_available': SUPABASE_AVAILABLE,
-            'recommendation_available': RECOMMENDATION_AVAILABLE
+            'recommendation_available': True
         })
     except Exception as e:
         return JsonResponse({
@@ -266,7 +283,8 @@ def user_recommendations(request, user_id):
         
         # Get recommendations for the user
         recommended_items = []
-        if RECOMMENDATION_AVAILABLE:
+        recommendation_service = get_recommendation_service()
+        if recommendation_service:
             try:
                 # Initialize models if not already done
                 if not recommendation_service.model_loaded:
@@ -327,7 +345,8 @@ def user_recommendations(request, user_id):
 
 def item_price_prediction(request, item_id, timestamp):
     """Get price prediction for an item at a specific timestamp"""
-    if not FUTURE_PREDICTION_AVAILABLE:
+    future_prediction_service = get_future_prediction_service()
+    if not future_prediction_service:
         return JsonResponse({
             'status': 'error',
             'message': 'Future prediction service not available'

@@ -5,16 +5,16 @@ import multiprocessing
 bind = "0.0.0.0:8000"
 backlog = 2048
 
-# Worker processes
-workers = multiprocessing.cpu_count() * 2 + 1
+# Worker processes - reduced for Render's memory constraints
+workers = 1  # Single worker to avoid memory issues
 worker_class = "sync"
 worker_connections = 1000
-timeout = 30
+timeout = 120  # Increased timeout for ML model loading
 keepalive = 2
 
 # Restart workers after this many requests, to prevent memory leaks
-max_requests = 1000
-max_requests_jitter = 50
+max_requests = 100  # Reduced to restart more frequently
+max_requests_jitter = 10
 
 # Logging
 accesslog = "-"
@@ -36,8 +36,8 @@ tmp_upload_dir = None
 # keyfile = "/path/to/keyfile"
 # certfile = "/path/to/certfile"
 
-# Preload app for better performance
-preload_app = True
+# Preload app for better performance - disabled to reduce memory usage
+preload_app = False
 
 # Worker timeout for long-running requests
 worker_tmp_dir = "/dev/shm"

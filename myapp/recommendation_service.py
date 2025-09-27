@@ -5,9 +5,18 @@ import os
 from django.conf import settings
 from supabase import create_client, Client
 import math
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.linear_model import LogisticRegression
-from sklearn.metrics.pairwise import cosine_similarity
+
+# Lazy imports to reduce memory usage
+def get_sklearn_imports():
+    """Lazy import sklearn modules"""
+    try:
+        from sklearn.feature_extraction.text import TfidfVectorizer
+        from sklearn.linear_model import LogisticRegression
+        from sklearn.metrics.pairwise import cosine_similarity
+        return TfidfVectorizer, LogisticRegression, cosine_similarity
+    except ImportError as e:
+        print(f"Error importing sklearn: {e}")
+        return None, None, None
 
 class RecommendationService:
     def __init__(self):
@@ -117,6 +126,12 @@ class RecommendationService:
     def train_search_model(self):
         """Train search model"""
         try:
+            # Lazy import sklearn modules
+            TfidfVectorizer, LogisticRegression, cosine_similarity = get_sklearn_imports()
+            if not all([TfidfVectorizer, LogisticRegression, cosine_similarity]):
+                print("Sklearn modules not available")
+                return False
+            
             # Prepare TF-IDF on item titles
             item_titles = self.items_df['title'].fillna('').astype(str).tolist()
             self.tfv = TfidfVectorizer(max_features=5000, stop_words='english')
@@ -177,6 +192,11 @@ class RecommendationService:
         if (not isinstance(q_text, str)) or (item_id not in self.itemid_to_row):
             return 0.0
         try:
+            # Lazy import cosine_similarity
+            _, _, cosine_similarity = get_sklearn_imports()
+            if cosine_similarity is None:
+                return 0.0
+                
             qv = self.tfv.transform([q_text])
             itv = self.tfv.transform([self.items_df.iloc[self.itemid_to_row[item_id]]['title']])
             return float(cosine_similarity(qv, itv)[0, 0])
