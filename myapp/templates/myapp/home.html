@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recommendation API</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .api-info {
+            background-color: #e8f4fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .endpoint {
+            font-family: monospace;
+            background-color: #f0f0f0;
+            padding: 5px 10px;
+            border-radius: 3px;
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Recommendation API</h1>
+        <p>Welcome to the Django Recommendation API!</p>
+        
+        <div class="api-info">
+            <h3>API Endpoints:</h3>
+            <div class="endpoint">GET /api/{user_id}/</div>
+            <p>Returns all items with top 10 recommendations marked as "recommended": true</p>
+            
+            <div class="endpoint">GET /api/{item_id}/{timestamp}/</div>
+            <p>Returns price prediction for an item at a specific timestamp</p>
+        </div>
+        
+        <p><strong>Supabase Status:</strong> 
+            {% if supabase_available %}
+                <span style="color: green;">✓ Connected</span>
+            {% else %}
+                <span style="color: red;">✗ Not Available</span>
+            {% endif %}
+        </p>
+        <p><strong>Recommendation Status:</strong> 
+            {% if recommendation_available %}
+                <span style="color: green;">✓ Available</span>
+            {% else %}
+                <span style="color: red;">✗ Not Available</span>
+            {% endif %}
+        </p>
+        <p><strong>Future Prediction Status:</strong> 
+            {% if future_prediction_available %}
+                <span style="color: green;">✓ Available</span>
+            {% else %}
+                <span style="color: red;">✗ Not Available</span>
+            {% endif %}
+        </p>
+    </div>
+</body>
+</html>
